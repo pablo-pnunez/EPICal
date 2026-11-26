@@ -14,6 +14,7 @@ Web pública de **horarios de la EPI Gijón**. Cada _X_ horas (24 por defecto) r
   - **Excel** por asignatura (generado en el servidor con Python y cacheado en disco).
   - La selección vive en la URL: «Copiar enlace con mi selección».
 - **Aulas** (`/aulas`): buscador de aulas libres por día y franja (edificio, tipo, plazas), ocupación semanal de cada aula, enlace desde el aula de cada clase y, en «Huecos libres», qué aulas habituales de una asignatura están libres en cada hueco. Combina las reservas de **Nexus** con las clases de los PDF; ver «Aulas y Nexus».
+- **Solicitar reserva**: en la ficha de un aula del centro (las de Nexus) se marca un hueco libre arrastrando con el ratón (o tocando la primera y la última hora; con `Ctrl` o `Cmd` pulsado se acumulan varios días y horas de la misma semana), se rellena el motivo en el propio texto y se abre un correo ya redactado a `admoncgijon@uniovi.es` (`mailto:`). La web no envía nada ni reserva por sí misma; la dirección y el texto están en `web/src/lib/booking.ts`.
 - **Planos**: cada aula indica edificio, módulo, planta y superficie y se señala en el plano de su planta; `/aulas?vista=plano` colorea las aulas libres y ocupadas en la franja elegida. Los datos salen del GIS de la Universidad; ver «Planos y GIS».
 
 ## URLs legibles y marcadores

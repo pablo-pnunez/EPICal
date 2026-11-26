@@ -654,91 +654,7 @@ button {
 }
 
 /* --- Vista semanal --- */
-.week__nav {
-  display: flex;
-  gap: 0.4rem;
-  align-items: center;
-  margin-bottom: 0.4rem;
-}
-.week__nav select {
-  flex: 1;
-  max-width: 24rem;
-}
-.week__range {
-  margin: 0 0 0.6rem;
-  font-size: 0.82rem;
-}
-.week__grid {
-  display: grid;
-  grid-template-columns: 3.4rem repeat(5, minmax(0, 1fr));
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--panel);
-}
-.week__corner,
-.week__dayhead {
-  border-bottom: 1px solid var(--border);
-  padding: 0.35rem 0.4rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-align: center;
-  background: var(--bg);
-}
-.week__dayhead--holiday {
-  background: var(--warn-bg);
-}
-.week__holiday {
-  color: var(--warn);
-  font-size: 0.7rem;
-}
-.week__hours {
-  grid-column: 1;
-  grid-row: 2;
-}
-.week__hour {
-  font-size: 0.7rem;
-  color: var(--muted);
-  text-align: right;
-  padding: 0.15rem 0.3rem 0 0;
-  border-top: 1px solid var(--border);
-}
-.week__col {
-  position: relative;
-  border-left: 1px solid var(--border);
-  grid-row: 2;
-}
-.week__line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 0;
-  border-top: 1px solid var(--border);
-}
-.week__ev {
-  position: absolute;
-  overflow: hidden;
-  padding: 0.2rem 0.35rem;
-  font-size: 0.72rem;
-  line-height: 1.25;
-  border-radius: 5px;
-  border-left: 3px solid hsl(var(--ev-hue) 60% 42%);
-  background: color-mix(in srgb, hsl(var(--ev-hue) 60% 42%) 18%, var(--panel));
-}
-.week__ev strong,
-.week__ev span {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.week__ev span {
-  color: var(--muted);
-}
 @media (max-width: 640px) {
-  .week__grid {
-    font-size: 0.7rem;
-  }
   .semestre__label {
     min-width: 100%;
   }
@@ -1237,9 +1153,6 @@ button {
   color: var(--muted);
 }
 
-.week__scroll {
-  overflow-x: auto;
-}
 
 @media (max-width: 900px) {
   .picker-toggle {
@@ -1312,10 +1225,6 @@ button {
   }
 
   /* Vista semanal: la rejilla se desplaza en horizontal en vez de aplastarse */
-  .week__grid {
-    min-width: 560px;
-  }
-
   /* Calendario mensual compacto */
   .calendar-day {
     min-height: 58px;
@@ -1491,6 +1400,7 @@ button {
   --room-laboratorio: #b39566;
   --room-otro: #bcc3bf;
   --room-now: #c2412d;
+  --room-select: #f08c00;
   --room-track: #e9ecea;
 }
 :root[data-theme="dark"] {
@@ -1498,6 +1408,7 @@ button {
   --room-laboratorio: #c4a97c;
   --room-otro: #66716d;
   --room-now: #f07a66;
+  --room-select: #ffb224;
   --room-track: #2e3a36;
 }
 .room-type--teoria {
@@ -1766,7 +1677,7 @@ button {
     margin-left: 0;
   }
 }
-/* Ficha de un aula: cabecera en una línea y tabla semanal de filas iguales. */
+/* Tablas semanales de filas iguales (ficha de un aula y vista «Semana», ver WeekGrid) y cabecera del aula. */
 .room-head {
   display: flex;
   flex-wrap: wrap;
@@ -1781,13 +1692,16 @@ button {
 .room-head p {
   font-size: 0.85rem;
 }
-.room-week-panel {
+.room-week-panel,
+.week-view {
   --room-hour: 30px;
   --room-line: color-mix(in srgb, var(--border) 70%, var(--panel));
   --room-block: color-mix(in srgb, var(--accent) 16%, var(--panel));
   --room-block-border: color-mix(in srgb, var(--accent) 38%, var(--panel));
   --room-block-meta: color-mix(in srgb, var(--accent) 65%, var(--text));
   --room-hatch: color-mix(in srgb, var(--muted) 12%, transparent);
+}
+.room-week-panel {
   padding: 0.6rem;
 }
 .room-week__bar {
@@ -1817,9 +1731,20 @@ button {
   margin: 0;
   font-size: 0.95rem;
 }
-.room-week__source {
+.room-week__source,
+.room-week__hint {
   margin-left: auto;
   font-size: 0.75rem;
+}
+.room-week__hint::after {
+  content: "·";
+  margin-left: 0.5rem;
+}
+.room-week__hint:has(+ .room-week__source:empty)::after {
+  content: none;
+}
+.room-week__hint + .room-week__source {
+  margin-left: 0;
 }
 .room-week__bar input.room-week__date {
   width: auto;
@@ -1956,6 +1881,38 @@ a.room-block:hover {
 .room-block--tall .room-block__group {
   max-width: 100%;
 }
+/* Vista «Semana» de un horario: los eventos que se pisan van en carriles y el color dice el tipo de actividad. */
+.room-week__bar select.week-view__select {
+  width: auto;
+  height: 2rem;
+  margin-left: auto;
+  padding-block: 0;
+  font-size: 0.82rem;
+}
+.week-lane {
+  position: absolute;
+  display: flex;
+  padding: 2px;
+}
+.room-block.room-block--activity {
+  border-color: color-mix(in srgb, hsl(var(--ev-hue) 60% 42%) 45%, var(--panel));
+  background: color-mix(in srgb, hsl(var(--ev-hue) 60% 42%) 20%, var(--panel));
+}
+.room-block--activity .room-block__group {
+  color: color-mix(in srgb, hsl(var(--ev-hue) 60% 45%) 55%, var(--text));
+}
+.room-block.room-block--compact {
+  padding: 0 4px;
+  font-size: 0.68rem;
+  line-height: 12px;
+}
+.room-block--compact .room-block__subject {
+  display: block;
+  white-space: nowrap;
+}
+.room-block--compact .room-block__group {
+  font-size: 0.62rem;
+}
 /* Ya terminado: solo el texto, muy tenue para que no compita con lo que queda; al señalarlo se lee bien. */
 .room-block.room-block--past {
   border-color: transparent;
@@ -2066,8 +2023,11 @@ button.room-block--many:hover {
   color: var(--accent-text);
 }
 @media (max-width: 640px) {
-  .room-week-panel {
+  .room-week-panel,
+  .week-view {
     --room-hour: 34px;
+  }
+  .room-week-panel {
     padding: 0.5rem;
   }
   .room-week__bar button,
@@ -2093,13 +2053,186 @@ button.room-block--many:hover {
   }
   .room-week__source,
   .room-week__today-button,
-  .room-week__date {
+  .room-week__date,
+  .week-view__select {
     order: 2;
+  }
+  .room-week__bar select.week-view__select {
+    flex: 1;
+    height: 44px;
+    margin-left: 0;
+  }
+  .room-week__hint {
+    order: 3;
+    flex-basis: 100%;
+    margin: 0;
+    text-align: center;
+  }
+  .room-week__hint::after {
+    content: none;
   }
   .room-week__inner {
     --hour-column: 48px;
     min-width: 0;
   }
+}
+
+/* Reserva de aulas: marcar un hueco libre en la tabla... */
+button.room-week__pick {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+button.room-week__pick:hover {
+  background: color-mix(in srgb, var(--room-select) 18%, transparent);
+}
+button.room-week__pick:focus-visible {
+  outline: 2px solid var(--room-select);
+  outline-offset: -2px;
+}
+td.room-week__selected button.room-week__pick {
+  background: color-mix(in srgb, var(--room-select) 34%, transparent);
+}
+/* Marco sobre las celdas marcadas: deja pasar el puntero salvo en sus botones. */
+.room-week__selection {
+  position: absolute;
+  z-index: 2;
+  top: 2px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: calc(100% - 4px);
+  min-width: max-content;
+  height: calc(var(--room-hour) * var(--hours) - 4px);
+  border: 2px solid var(--room-select);
+  border-radius: 5px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.room-week__selection-time {
+  color: var(--text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.room-week__selection-actions {
+  display: flex;
+  gap: 3px;
+  pointer-events: auto;
+}
+.room-week__selection button {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  font-size: 0.72rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.room-week__selection button {
+  border-color: var(--room-select);
+  background: var(--room-select);
+  color: #231400;
+  font-weight: 700;
+}
+.room-week__selection button.secondary {
+  padding: 0 4px;
+  background: var(--panel);
+  color: var(--text);
+}
+/* ...y el diálogo de la solicitud. */
+.booking {
+  width: min(28rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+}
+.booking::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+.booking h2 {
+  margin: 0 0 0.25rem;
+}
+.booking p {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+}
+.booking p.booking__error {
+  margin-top: -0.4rem;
+  color: var(--err);
+}
+.booking p.booking__warning {
+  color: var(--warn);
+}
+.booking p.booking__to {
+  margin-bottom: 0.35rem;
+}
+.booking__preview {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* El motivo se rellena en su hueco de la frase. */
+.booking__preview input[type="text"] {
+  width: auto;
+  max-width: 100%;
+  margin: 0.1rem 0;
+  padding: 0.15rem 0.4rem;
+  border: 1.5px dashed var(--accent);
+  background: var(--panel);
+  font-family: inherit;
+  font-size: inherit;
+}
+.booking__preview input[type="text"]:focus {
+  border-style: solid;
+}
+.booking__preview input[type="text"][aria-invalid="true"] {
+  border-color: var(--err);
+}
+.booking button.booking__copy {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+}
+.booking__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.booking__send {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.85rem;
+  text-decoration: none;
 }
 
 /* Aulas habituales en «Huecos libres» */

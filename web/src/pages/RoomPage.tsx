@@ -1,34 +1,19 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { BookingDialog } from "../components/BookingDialog";
 import { RoomLocation } from "../components/RoomLocation";
 import { RoomWeekTable } from "../components/RoomWeekTable";
 import { ErrorBox, Loading } from "../components/Status";
+import { DayTabs, useNarrow, useNow, useVisibleDay, weekRange } from "../components/WeekGrid";
 import { getAcademicCalendar, getRoomPdfOccupancy, getRoomWeek, getRooms, useAsync } from "../lib/api";
+import type { BookingSlot } from "../lib/booking";
 import { roomPlace } from "../lib/gis";
-import { ROOM_DAY_LABELS, addDays, findRoom, isDateKey, madridMinutes, mondayOf, roomSummary, roomWeekOccupancy, sourceNote, todayKey, weekdayOf } from "../lib/rooms";
+import { addDays, findRoom, isDateKey, mondayOf, roomSummary, roomWeekOccupancy, sourceNote } from "../lib/rooms";
 import type { RoomType } from "../types";
 
 const TYPE_LABEL: Record<RoomType, string> = { teoria: "Aula de teoría", laboratorio: "Aula de ordenadores", otro: "Otro espacio" };
-const RANGE_FMT = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-const SHORT_RANGE_FMT = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const FETCHED_FMT = new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
-/** Por debajo de este ancho se ve un día cada vez (el mismo corte que en own.css). */
-const NARROW = "(max-width: 640px)";
-
-const utc = (key: string) => new Date(`${key}T00:00:00Z`);
-
-function useNarrow(): boolean {
-  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches);
-  useEffect(() => {
-    const query = window.matchMedia(NARROW);
-    const update = () => setNarrow(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-  return narrow;
-}
 
 /** /aulas/:aula — ficha de un aula y su ocupación semana a semana. */
 export function RoomPage() {
@@ -39,12 +24,8 @@ export function RoomPage() {
   const calendar = useAsync(getAcademicCalendar, []);
 
   // Reloj para atenuar lo pasado y mover la línea de la hora actual.
-  const [clock, setClock] = useState(() => new Date());
-  useEffect(() => {
-    const id = setInterval(() => setClock(new Date()), 30_000);
-    return () => clearInterval(id);
-  }, []);
-  const today = todayKey(clock);
+  const now = useNow();
+  const today = now.date;
   const monday = mondayOf(isDateKey(sp.get("semana")) ? sp.get("semana")! : today);
   const thisMonday = mondayOf(today);
   const goTo = (m: string) => setSp(m === thisMonday ? {} : { semana: m }, { replace: true });
@@ -66,10 +47,9 @@ export function RoomPage() {
   const days = useMemo(() => (occ?.slots.some((s) => s.day === 5 && s.status === "ocupado") ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4]), [occ]);
 
   const narrow = useNarrow();
-  const [picked, setPicked] = useState<{ monday: string; day: number } | null>(null);
-  // Día visible en móvil: el elegido; si no, hoy (en su semana) o el primero.
-  const wanted = picked?.monday === monday ? picked.day : monday === thisMonday ? weekdayOf(today) : 0;
-  const day = days.includes(wanted) ? wanted : days[0]!;
+  const [day, setDay] = useVisibleDay(monday, days, now);
+  /** Huecos cuya reserva se está pidiendo (diálogo abierto). */
+  const [booking, setBooking] = useState<BookingSlot[] | null>(null);
 
   if (catalog.loading) return <Loading label="Cargando aula…" />;
   if (!room) {
@@ -81,8 +61,7 @@ export function RoomPage() {
   }
 
   const summary = roomSummary(room);
-  const lastDay = utc(addDays(monday, days.length - 1));
-  const range = (narrow ? SHORT_RANGE_FMT : RANGE_FMT).formatRange(utc(monday), lastDay);
+  const range = weekRange(monday, days.length, narrow);
   return (
     <div>
       <nav className="crumbs" aria-label="Ruta">
@@ -113,6 +92,8 @@ export function RoomPage() {
             <ChevronRight size={16} aria-hidden />
           </button>
           <h2 className="room-week__range">{range}</h2>
+          {/* Solo se reservan las aulas que gestiona el centro (las de Nexus), y de hoy en adelante. */}
+          {room.nexus && addDays(monday, 5) >= today && <span className="muted room-week__hint">{narrow ? "Toca un hueco libre para reservar" : "Arrastra sobre un hueco libre para reservar (Ctrl: varios)"}</span>}
           <span className="muted room-week__source" title={occ ? sourceNote(occ) : undefined}>
             {occ?.source === "nexus" && occ.fetchedAt ? `Nexus, ${FETCHED_FMT.format(new Date(occ.fetchedAt))}` : ""}
           </span>
@@ -128,19 +109,13 @@ export function RoomPage() {
           <>
             {/* Sin Nexus hay que avisar siempre y a la vista: un aula «libre» puede estar reservada. */}
             {occ.source === "pdf" && <p className="muted room-week__warning">{sourceNote(occ)}</p>}
-            {narrow && (
-              <div className="room-week__tabs" role="group" aria-label="Día">
-                {days.map((d) => (
-                  <button key={d} type="button" aria-pressed={d === day} aria-label={`${ROOM_DAY_LABELS[d]} ${Number(addDays(monday, d).slice(8))}`} onClick={() => setPicked({ monday, day: d })}>
-                    {ROOM_DAY_LABELS[d]!.slice(0, 3)} {Number(addDays(monday, d).slice(8))}
-                  </button>
-                ))}
-              </div>
-            )}
-            <RoomWeekTable occ={occ} monday={monday} days={narrow ? [day] : days} now={{ date: today, minutes: madridMinutes(clock) }} />
+            {narrow && <DayTabs monday={monday} days={days} day={day} onDay={setDay} />}
+            <RoomWeekTable occ={occ} monday={monday} days={narrow ? [day] : days} now={now} onRequest={room.nexus ? setBooking : undefined} />
           </>
         )}
       </div>
+
+      {booking && <BookingDialog room={room.name} slots={booking} unconfirmed={occ?.source !== "nexus"} onClose={() => setBooking(null)} />}
 
       <RoomLocation room={room} catalog={catalog.data!} />
     </div>
