@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { ACTIVITY_HUE, activityOf, type CalEvent } from "../lib/events";
+import { RoomLink } from "./RoomLink";
 
 const DAY_NAMES = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
 const ROW_PX = 46;
@@ -143,7 +144,12 @@ export function WeekView({ classes, holidays }: { classes: CalEvent[]; holidays:
                     <strong>{subject}</strong>
                     <span>
                       {ev.group}
-                      {ev.location ? ` · ${ev.location}` : ""}
+                      {ev.location ? (
+                        <>
+                          {" · "}
+                          <RoomLink name={ev.location} date={ev.date} />
+                        </>
+                      ) : null}
                     </span>
                   </div>
                 );

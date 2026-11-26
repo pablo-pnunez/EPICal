@@ -19,6 +19,18 @@ export const paths = {
   examDir: path.join(config.dataDir, "public", "exams"),
   examPdfFile: (id: string) => path.join(config.dataDir, "exam-pdf", `${id}.pdf`),
   examFile: (id: string) => path.join(config.dataDir, "public", "exams", `${id}.json`),
+  rooms: path.join(config.dataDir, "public", "rooms", "rooms.json"),
+  roomsPdfOccupancy: path.join(config.dataDir, "public", "rooms", "pdf-occupancy.json"),
+  roomWeeksDir: path.join(config.dataDir, "public", "rooms", "weeks"),
+  /** `monday` = "aaaa-mm-dd" */
+  roomWeekFile: (monday: string) => path.join(config.dataDir, "public", "rooms", "weeks", `${monday}.json`),
+  /** Lo descargado del GIS, sin publicar (trae nombres de despachos). */
+  gisCache: path.join(config.dataDir, "gis", "cache.json"),
+  gisMeta: path.join(config.dataDir, "gis", "meta.json"),
+  gisDir: path.join(config.dataDir, "public", "gis"),
+  gisIndex: path.join(config.dataDir, "public", "gis", "index.json"),
+  gisPlanDir: path.join(config.dataDir, "public", "gis", "plans"),
+  gisPlanFile: (building: string, floor: string) => path.join(config.dataDir, "public", "gis", "plans", `${building}-${floor}.json`),
 };
 
 /** Los ids salen de la URL del PDF (uuid de Liferay) o de un hash; nunca se aceptan otros caracteres (evita path traversal). */

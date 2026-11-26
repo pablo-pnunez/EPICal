@@ -10,7 +10,11 @@
     "start": "node dist/index.js",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit",
-    "refresh": "tsx src/cli-refresh.ts"
+    "refresh": "tsx src/cli-refresh.ts",
+    "refresh:rooms": "tsx src/cli-refresh-rooms.ts",
+    "refresh:gis": "tsx src/cli-refresh-gis.ts",
+    "test:nexus": "tsx src/nexus/parse.test.ts",
+    "test:gis": "tsx src/gis/gis.test.ts"
   },
   "dependencies": {
     "@fastify/compress": "^8.0.1",

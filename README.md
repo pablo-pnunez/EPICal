@@ -13,6 +13,8 @@ Web pública de **horarios de la EPI Gijón**. Cada _X_ horas (24 por defecto) r
   - **`.ics` generado en el navegador** (un único calendario, o uno por asignatura / tipo de actividad / grupo, en un `.zip`), con o sin festivos. No carga al servidor.
   - **Excel** por asignatura (generado en el servidor con Python y cacheado en disco).
   - La selección vive en la URL: «Copiar enlace con mi selección».
+- **Aulas** (`/aulas`): buscador de aulas libres por día y franja (edificio, tipo, plazas), ocupación semanal de cada aula, enlace desde el aula de cada clase y, en «Huecos libres», qué aulas habituales de una asignatura están libres en cada hueco. Combina las reservas de **Nexus** con las clases de los PDF; ver «Aulas y Nexus».
+- **Planos**: cada aula indica edificio, módulo, planta y superficie y se señala en el plano de su planta; `/aulas?vista=plano` colorea las aulas libres y ocupadas en la franja elegida. Los datos salen del GIS de la Universidad; ver «Planos y GIS».
 
 ## URLs legibles y marcadores
 
@@ -36,8 +38,11 @@ El grupo sale de la etiqueta de la web (`B_Eng` → `b-eng`; los asteriscos se i
                                 state.json            estado por PDF (tamaño, hash, versión del parser…)
                                 pdf/<id>.pdf          PDF descargados
                                 excel-cache/          Excel ya generados
+                                gis/cache.json        lo descargado del GIS (sin publicar)
                                 public/               ← lo único que sirve HTTP (JSON + .gz precomprimido)
                                   catalog.json  subjects-index.json  status.json  changes.json  schedules/<id>.json
+                                  rooms/rooms.json  rooms/pdf-occupancy.json  rooms/weeks/<lunes>.json
+                                  gis/index.json  gis/plans/<edificio>-<planta>.json
                                      │
  navegador ◀── /data/*.json, /api/academic-calendar, POST /api/excel, SPA (web/dist)
 ```
@@ -180,8 +185,50 @@ userdel epical && systemctl daemon-reload
 | `SCRAPE_CONCURRENCY` | `3` | Peticiones simultáneas a la EPI |
 | `PYTHON_BIN` | `./engine/.venv/bin/python` | Intérprete con `engine/requirements.txt` |
 | `ADMIN_TOKEN` | _(vacío)_ | Si se define, `POST /api/admin/refresh` con `Authorization: Bearer <token>` fuerza una actualización |
+| `NEXUS_BASE_URL` | _(vacío)_ | URL de Nexus (`https://bdproy.epsig.uniovi.es/NexusPublic2013`). Vacío = sin Nexus: la ocupación de aulas sale solo de los PDF |
+| `NEXUS_WEEKS_FRESH` | `4` | Semanas, desde la actual, que se vuelven a pedir a Nexus en cada actualización |
+| `NEXUS_BUDGET_MINUTES` | `40` | Minutos máximos de consultas a Nexus por actualización |
+| `NEXUS_BATCH` | `8` | Aulas por petición a Nexus (máx. 15) |
+| `GIS_BASE_URL` | _(vacío)_ | GIS de la Universidad (`https://gis.uniovi.es`). Vacío = sin planos ni ubicación, y se retira lo publicado |
+| `GIS_REFRESH_DAYS` | `30` | Cada cuántos días se vuelven a descargar los planos y fichas |
+| `GIS_ROOMS` | `./config/gis-rooms.json` | Correcciones manuales del emparejamiento aula → estancia del GIS |
 
 El planificador comprueba cada 10 min si toca (mirando la última ejecución correcta guardada en disco), así un reinicio ni repite trabajo ni se salta una actualización. Tras un intento fallido espera ≥ 1 h para reintentar.
+
+## Aulas y Nexus
+
+La ocupación de las aulas sale de dos fuentes que el navegador combina (`web/src/lib/rooms.ts`):
+
+- **Los horarios PDF**, que ya dicen en qué aula es cada clase (`rooms/pdf-occupancy.json`). Siempre disponible, pero solo conoce las clases.
+- **Nexus**, la aplicación de reservas de aulas de la EPI: además de las clases trae lo que no lo son (defensas de TFG, ponencias, cursos, exámenes) y las plazas de cada aula. Se guarda una instantánea por semana (`rooms/weeks/<lunes>.json`).
+
+Para cada aula y semana se usa Nexus si hay instantánea y, si no, las clases de los PDF; la web dice siempre de dónde sale el dato y cuándo se consultó. Unas 50 aulas de los PDF (laboratorios de departamento como `DO-6.1.23`) no se gestionan en Nexus: de esas solo se conocen las clases.
+
+**Nexus solo responde dentro de la red de la Universidad** y es lento: unos 4 s por aula y semana, 7 min por semana completa (112 aulas), y pedir todas las aulas de golpe no responde. Por eso nunca se consulta al servir una página: `server/src/pipeline/rooms.ts` lo recorre en serie y por lotes después de la actualización diaria de horarios.
+
+- En cada actualización se renuevan las próximas `NEXUS_WEEKS_FRESH` semanas (4, media hora) y, con lo que quede de `NEXUS_BUDGET_MINUTES`, las semanas más antiguas del resto del cuatrimestre más cuatro semanas de exámenes. Así las semanas cercanas son de hoy y las lejanas tienen como mucho unos días.
+- La primera vez el cuatrimestre entero tarda varios días en completarse por turnos. Para cargarlo de una vez (un par de horas): `npm run refresh:rooms -- --all`, o `node server/dist/cli-refresh-rooms.js --all` en un servidor instalado.
+- Si Nexus no responde se conserva lo publicado, se reintenta a las 2 h y las semanas sin instantánea se muestran con las clases de los PDF.
+- Nexus es un ASP clásico sin API: `server/src/nexus/` recorre sus formularios por HTTP (`client.ts`) y lee las tablas del informe (`parse.ts`). Los id de aula de Nexus **cambian cada curso**, así que la clave de un aula es su nombre normalizado (`roomKey`: `EP-0.8.07A` del PDF = `EP-0-8-07A` de Nexus). Las pocas aulas que el PDF llama distinto están en `PDF_ALIASES` (`roomInfo.ts`); el log de la actualización lista las aulas de los PDF que no casan con ninguna de Nexus.
+- Si Nexus cambia de maquetado, `npm run test:nexus` comprueba el lector contra dos páginas reales guardadas en `DATA_DIR/nexus-fixtures/` (`params.html` y `week.html`; no van al repositorio).
+
+## Planos y GIS
+
+El [GIS de la Universidad](https://gis.uniovi.es/GISUniovi/) publica, sin identificarse, los planos de cada edificio. Con `GIS_BASE_URL` definido, EPIcal lo usa para:
+
+- decir dónde está cada aula (edificio, módulo, planta), enlazar su visor y señalarla en el plano de su planta;
+- mostrar en `/aulas?vista=plano` las aulas libres y ocupadas sobre el plano;
+- completar las fichas con la superficie y, en las aulas que no están en Nexus, la capacidad (no siempre coincide con la de Nexus, así que se indica «según el GIS»).
+
+**Permiso**: no consta una licencia de reutilización de los planos; antes de publicarlos conviene pedirlo a gisuniovi@uniovi.es. Para desactivarlo basta con dejar `GIS_BASE_URL` vacío.
+
+Funcionamiento (`server/src/pipeline/gis.ts`):
+
+- Se descarga cada `GIS_REFRESH_DAYS` días (unos 2-3 min, en serie y con pausas) y queda en `DATA_DIR/gis/cache.json`. Esa caché no se sirve: los nombres de las estancias incluyen despachos. En `public/gis/` solo se rotulan las aulas del catálogo y las zonas comunes (aseos, escaleras, cafetería…).
+- Se vuelve a publicar, sin descargar nada, cuando cambia el catálogo de aulas o `config/gis-rooms.json`. Si el GIS falla se conserva lo anterior y se reintenta a las 6 h.
+- El emparejamiento aula → estancia es por nombre y solo si hay un único candidato (`server/src/gis/match.ts`). El log lista las aulas sin plano (nombres genéricos de los PDF como `DE-FIS` o `MediaLab`, algún laboratorio y salas que el GIS llama de otra forma); se corrigen en [`config/gis-rooms.json`](config/gis-rooms.json).
+- La primera vez: `npm run refresh:rooms` y después `npm run refresh:gis` (en un servidor instalado, `node server/dist/cli-refresh-gis.js`). El planificador también lo hace solo. En una instalación anterior hay que añadir `GIS_BASE_URL` al `.env`, que `install.sh` no sobrescribe.
+- El GeoJSON sale del servidor de mapas del visor del GIS, no de una API documentada: puede cambiar sin aviso.
 
 ## Mantenimiento
 
@@ -204,6 +251,10 @@ Estos comandos son para trabajar con el código clonado (`npm run setup` instala
 
 ```bash
 npm run refresh                         # una actualización inmediata (sin servidor web)
+npm run refresh:rooms                   # aulas: ocupación según los PDF + Nexus (añade "-- --all" para todo el cuatrimestre)
+npm run refresh:gis                     # planos y ubicación de las aulas (añade "-- --force" para volver a descargar)
+npm run test:gis                        # lector, emparejamiento y planos del GIS (sin red)
+npm run test:nexus                      # lector de Nexus contra páginas reales guardadas en DATA_DIR/nexus-fixtures
 npm run test:events                     # el cálculo de fechas del navegador == motor Python original (4 zonas horarias)
 python engine/test_timetable.py x.pdf   # pruebas del parser (con un PDF real opcional)
 python engine/test_academic.py x.pdf    # pruebas del extractor de calendario académico

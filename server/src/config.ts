@@ -31,6 +31,20 @@ export const config = {
   academicCalendarPath: resolveFromRoot(process.env.ACADEMIC_CALENDAR ?? "./config/academic-calendar.json"),
   webDir: path.join(root, "web", "dist"),
   adminToken: process.env.ADMIN_TOKEN ?? "",
+  /** Nexus (reservas de aulas de la EPI). Vacío = desactivado: la ocupación de aulas sale solo de los PDF. */
+  nexusBaseUrl: (process.env.NEXUS_BASE_URL ?? "").replace(/\/$/, ""),
+  /** Semanas (desde la actual) cuya ocupación se vuelve a pedir a Nexus en cada actualización. */
+  nexusWeeksFresh: Math.max(1, num("NEXUS_WEEKS_FRESH", 4)),
+  /** Minutos máximos de consultas a Nexus por actualización; las semanas lejanas se renuevan por turnos con lo que sobre. */
+  nexusBudgetMinutes: Math.max(1, num("NEXUS_BUDGET_MINUTES", 40)),
+  /** Aulas por petición a Nexus (con lotes grandes no responde). */
+  nexusBatch: Math.min(15, Math.max(1, num("NEXUS_BATCH", 8))),
+  /** GIS de la Universidad (planos, ubicación y superficie de las aulas). Vacío = desactivado. */
+  gisBaseUrl: (process.env.GIS_BASE_URL ?? "").replace(/\/$/, ""),
+  /** Cada cuántos días se vuelven a descargar los planos y fichas del GIS. */
+  gisRefreshDays: Math.max(1, num("GIS_REFRESH_DAYS", 30)),
+  /** Correcciones manuales opcionales del emparejamiento aula -> estancia del GIS. */
+  gisRoomsPath: resolveFromRoot(process.env.GIS_ROOMS ?? "./config/gis-rooms.json"),
 };
 
 export type Config = typeof config;

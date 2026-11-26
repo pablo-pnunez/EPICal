@@ -4,6 +4,8 @@ import { ChangesPage } from "./pages/ChangesPage";
 import { GradoPage } from "./pages/GradoPage";
 import { HomePage } from "./pages/HomePage";
 import { MySchedulePage } from "./pages/MySchedulePage";
+import { RoomPage } from "./pages/RoomPage";
+import { RoomsPage } from "./pages/RoomsPage";
 import { SchedulePage } from "./pages/SchedulePage";
 
 function NotFound() {
@@ -30,6 +32,8 @@ export function App() {
         <Route index element={<HomePage />} />
         <Route path="cambios" element={<ChangesPage />} />
         <Route path="mi-horario" element={<MySchedulePage />} />
+        <Route path="aulas" element={<RoomsPage />} />
+        <Route path="aulas/:aula" element={<RoomPage />} />
         <Route path="grado/:slug" element={<GradoPage />} />
         <Route path="grado/:slug/:year/:curso/:sem/:grupo" element={<SchedulePage />} />
         <Route path="grado/:slug/*" element={<PartialPath />} />

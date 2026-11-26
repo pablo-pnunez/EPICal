@@ -1,0 +1,3 @@
+{
+  "_comment": "Correcciones manuales opcionales del emparejamiento aula -> estancia del GIS (server/src/gis/match.ts). Clave = nombre del aula normalizado (como en /aulas/<clave>); valor = código de la estancia en el GIS (el de la URL GeoLoc.do?codEspacio=...), o null para dejarla sin plano. Ejemplo: \"EP-1-5-01\": \"02.01.08.05.P1.00.01\". El log de la actualización lista las aulas sin plano."
+}

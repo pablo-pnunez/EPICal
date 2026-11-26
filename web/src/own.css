@@ -1471,3 +1471,925 @@ button {
 .weeks__shortcuts button:hover {
   text-decoration: underline;
 }
+
+/* --- Aulas --- */
+.topbar__link--next {
+  margin-left: 0;
+}
+.room-link {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+.room-link:hover {
+  color: var(--accent);
+}
+/* Lista de aulas (/aulas): una fila por aula con la línea de tiempo del día. */
+:root {
+  /* Tipo de aula. Pizarra (oscuro), arena (medio) y gris claro: se distinguen también por luminosidad, no solo por tono. */
+  --room-teoria: #4b5d7a;
+  --room-laboratorio: #b39566;
+  --room-otro: #bcc3bf;
+  --room-now: #c2412d;
+  --room-track: #e9ecea;
+}
+:root[data-theme="dark"] {
+  --room-teoria: #96a8c6;
+  --room-laboratorio: #c4a97c;
+  --room-otro: #66716d;
+  --room-now: #f07a66;
+  --room-track: #2e3a36;
+}
+.room-type--teoria {
+  --room-color: var(--room-teoria);
+}
+.room-type--laboratorio {
+  --room-color: var(--room-laboratorio);
+}
+.room-type--otro {
+  --room-color: var(--room-otro);
+}
+.rooms__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+.rooms__head h1 {
+  margin: 0;
+}
+.rooms__head p {
+  margin: 0;
+  font-size: 0.8rem;
+}
+.rooms-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+.rooms-filters input[type="date"],
+.rooms-filters select,
+.rooms-filters input[type="text"] {
+  width: auto;
+  height: 2.25rem;
+  padding-block: 0;
+}
+.rooms-filters__range {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.rooms-filters input.rooms-filters__seats {
+  width: 7.5rem;
+}
+.rooms-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+.rooms-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.55rem;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.rooms-legend__item:hover {
+  color: var(--text);
+}
+.rooms-legend__item[aria-pressed="true"] {
+  border-color: var(--border);
+  color: var(--text);
+  font-weight: 600;
+}
+.rooms-legend__item--off {
+  opacity: 0.55;
+}
+.rooms-swatch {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--room-color);
+}
+.rooms-swatch--bar {
+  width: 14px;
+  height: 6px;
+  border-radius: 3px;
+}
+.rooms-summary {
+  margin: 0.85rem 0 0.25rem;
+  font-size: 0.85rem;
+}
+.rooms-summary strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.rooms-table {
+  overflow-x: auto;
+}
+.rooms-table__inner {
+  position: relative;
+  min-width: 820px;
+}
+.rooms-row {
+  display: grid;
+  grid-template-columns: 11rem 3.5rem minmax(0, 1fr) 17rem;
+  column-gap: 1.25rem;
+  align-items: center;
+  height: 34px;
+  padding: 0 0.75rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  font-size: 0.88rem;
+}
+.rooms-row:not(.rooms-row--scale, .rooms-row--overlay):hover {
+  background: var(--panel-hover);
+}
+.rooms-row--scale {
+  height: 40px;
+  align-items: end;
+  border-bottom: none;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.rooms-row__name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.rooms-row__name:hover {
+  color: var(--accent);
+}
+.rooms-row__seats {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.rooms-row__state {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rooms-state {
+  font-weight: 600;
+  color: var(--accent);
+}
+.rooms-state--busy,
+.rooms-state--closed {
+  color: var(--muted);
+}
+.rooms-group {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.75rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.rooms-group__count {
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* Línea de tiempo: casi una línea. */
+.rooms-scale {
+  position: relative;
+  height: 100%;
+}
+.rooms-scale__tick {
+  position: absolute;
+  top: 0;
+  font-variant-numeric: tabular-nums;
+}
+/* Hora actual: la etiqueta se apoya en el borde inferior de la escala y la línea (capa .rooms-row--overlay) nace justo debajo. */
+.rooms-scale__now {
+  position: absolute;
+  bottom: 0;
+  left: var(--now-left);
+  transform: translateX(-50%);
+  padding: 1px 0.4rem;
+  border-radius: 4px;
+  background: var(--room-now);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.rooms-line {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--room-track);
+}
+.rooms-line__bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: var(--room-color);
+}
+.rooms-line__bar--closed {
+  background: repeating-linear-gradient(135deg, var(--border) 0 3px, transparent 3px 6px);
+}
+.rooms-line__range {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: var(--range-left);
+  width: var(--range-width);
+  border: 1.5px solid var(--accent);
+  border-radius: 4px;
+  pointer-events: none;
+}
+/* Una sola línea de la hora actual sobre toda la tabla (cruza también los encabezados de edificio). */
+.rooms-row--overlay {
+  position: absolute;
+  top: 40px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: auto;
+  align-items: stretch;
+  border-bottom: none;
+  pointer-events: none;
+  z-index: 1;
+}
+.rooms-now {
+  position: relative;
+}
+.rooms-now__line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--now-left);
+  width: 1.5px;
+  margin-left: -0.75px;
+  background: var(--room-now);
+}
+/* Móvil: sin plazas ni detalle, para que el estado se vea sin desplazar en horizontal. */
+@media (max-width: 700px) {
+  .rooms-table__inner {
+    min-width: 0;
+  }
+  .rooms-row {
+    grid-template-columns: 6.5rem minmax(0, 1fr) 4.75rem;
+    column-gap: 0.75rem;
+    padding: 0 0.25rem;
+  }
+  .rooms-row__seats,
+  .rooms-row__state .muted {
+    display: none;
+  }
+  .rooms-legend {
+    margin-left: 0;
+  }
+}
+/* Ficha de un aula: cabecera en una línea y tabla semanal de filas iguales. */
+.room-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.room-head h1,
+.room-head p {
+  margin: 0;
+}
+.room-head p {
+  font-size: 0.85rem;
+}
+.room-week-panel {
+  --room-hour: 30px;
+  --room-line: color-mix(in srgb, var(--border) 70%, var(--panel));
+  --room-block: color-mix(in srgb, var(--accent) 16%, var(--panel));
+  --room-block-border: color-mix(in srgb, var(--accent) 38%, var(--panel));
+  --room-block-meta: color-mix(in srgb, var(--accent) 65%, var(--text));
+  --room-hatch: color-mix(in srgb, var(--muted) 12%, transparent);
+  padding: 0.6rem;
+}
+.room-week__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+}
+.room-week__bar button,
+.room-week__bar input.room-week__date {
+  height: 2rem;
+  padding-block: 0;
+  font-size: 0.82rem;
+}
+.room-week__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  padding: 0;
+}
+.room-week__arrow--next {
+  margin-left: -0.25rem;
+}
+.room-week__range {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.room-week__source {
+  margin-left: auto;
+  font-size: 0.75rem;
+}
+.room-week__bar input.room-week__date {
+  width: auto;
+}
+.room-week__warning {
+  margin: 0 0 0.6rem;
+  font-size: 0.78rem;
+}
+.room-week__scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.room-week__inner {
+  --hour-column: 52px;
+  position: relative;
+  min-width: 620px;
+}
+.room-week {
+  table-layout: fixed;
+  font-size: 0.75rem;
+}
+.room-week th,
+.room-week td {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--room-line);
+  border-left: 1px solid var(--room-line);
+  text-align: center;
+  vertical-align: middle;
+}
+.room-week thead th {
+  height: 28px;
+  border-top: 0;
+  border-bottom: 1px solid var(--border);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.room-week th.room-week__hour {
+  width: var(--hour-column);
+  border-left: 0;
+}
+.room-week tbody th {
+  height: calc(var(--room-hour) * var(--dur, 1));
+  padding-right: 8px;
+  text-align: right;
+  font-size: 0.72rem;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.room-week tbody tr:hover {
+  background: transparent;
+}
+.room-week td.room-week__today {
+  background: color-mix(in srgb, var(--accent) 6%, var(--panel));
+}
+.room-week thead th.room-week__today {
+  color: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.room-week td.room-week__closed {
+  background: repeating-linear-gradient(135deg, var(--room-hatch) 0 3px, transparent 3px 7px);
+  color: var(--muted);
+}
+.room-week__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* Fuera del flujo: el contenido nunca estira la fila. */
+.room-week__cell {
+  position: absolute;
+  inset: 2px;
+  display: flex;
+  gap: 2px;
+}
+.room-week__cell--stack {
+  flex-direction: column;
+}
+.room-block {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  column-gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 8px;
+  border: 1px solid var(--room-block-border);
+  border-radius: 5px;
+  background: var(--room-block);
+  color: var(--text);
+  line-height: 15px;
+  text-align: left;
+  text-decoration: none;
+}
+a.room-block:hover {
+  border-color: var(--accent);
+}
+.room-block--tall {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+.room-block__subject {
+  flex: 1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Las clases de dos horas o más tienen sitio para partir el nombre en dos líneas. */
+.room-block--tall .room-block__subject {
+  display: -webkit-box;
+  flex: none;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.room-block__group {
+  flex: none;
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.68rem;
+  color: var(--room-block-meta);
+}
+.room-block--tall .room-block__group {
+  max-width: 100%;
+}
+/* Ya terminado: solo el texto, muy tenue para que no compita con lo que queda; al señalarlo se lee bien. */
+.room-block.room-block--past {
+  border-color: transparent;
+  background: transparent;
+  color: color-mix(in srgb, var(--muted) 55%, var(--panel));
+  font-weight: 400;
+}
+.room-block--past .room-block__group {
+  color: inherit;
+}
+a.room-block.room-block--past:hover,
+a.room-block.room-block--past:focus-visible,
+button.room-block.room-block--past:hover,
+button.room-block.room-block--past:focus-visible {
+  border-color: var(--border);
+  color: var(--muted);
+}
+.room-week tbody th.room-week__hour--covered {
+  color: transparent;
+}
+/* Hora actual: línea sobre la columna de hoy con la hora pegada a su arranque (28px = cabecera). */
+.room-week__now {
+  --start: calc(var(--hour-column) + (100% - var(--hour-column)) * var(--column) / var(--columns));
+  position: absolute;
+  z-index: 1;
+  top: calc(28px + var(--room-hour) * var(--now));
+  right: 0;
+  left: 0;
+  height: 0;
+  pointer-events: none;
+}
+/* Acaba justo donde empieza la línea. */
+.room-week__now-time {
+  position: absolute;
+  left: var(--start);
+  padding: 0 4px;
+  transform: translate(-100%, -50%);
+  border-radius: 4px 0 0 4px;
+  background: var(--room-now);
+  color: var(--panel);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.room-week__now-line {
+  position: absolute;
+  top: -1px;
+  left: var(--start);
+  width: calc((100% - var(--hour-column)) / var(--columns));
+  height: 2px;
+  background: var(--room-now);
+}
+button.room-block--many {
+  justify-content: center;
+  width: 100%;
+  height: auto;
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+button.room-block--many:hover {
+  border-color: var(--accent);
+}
+.room-week__list {
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: 80vh;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.8rem;
+  text-align: left;
+}
+.room-week__list:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.room-week__list .room-block {
+  flex: none;
+  min-height: 30px;
+}
+/* Móvil: un día cada vez, elegido con pestañas, y botones más grandes (mismo corte que en RoomPage). */
+.room-week__tabs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  margin-bottom: 0.5rem;
+}
+.room-week__tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.room-week__tabs button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+@media (max-width: 640px) {
+  .room-week-panel {
+    --room-hour: 34px;
+    padding: 0.5rem;
+  }
+  .room-week__bar button,
+  .room-week__bar input.room-week__date {
+    height: 44px;
+  }
+  .room-week__arrow {
+    width: 44px;
+  }
+  .room-week__arrow--next {
+    order: 1;
+    margin-left: 0;
+  }
+  .room-week__range {
+    flex: 1;
+    text-align: center;
+  }
+  /* Segunda línea: origen del dato, «Hoy» y la fecha. */
+  .room-week__bar::after {
+    content: "";
+    flex-basis: 100%;
+    order: 1;
+  }
+  .room-week__source,
+  .room-week__today-button,
+  .room-week__date {
+    order: 2;
+  }
+  .room-week__inner {
+    --hour-column: 48px;
+    min-width: 0;
+  }
+}
+
+/* Aulas habituales en «Huecos libres» */
+.gaps-rooms {
+  max-width: 34rem;
+  margin-bottom: 0.5rem;
+}
+.gaps-rooms__chips {
+  margin-top: 0.5rem;
+}
+.gaps-rooms__chips .chip {
+  cursor: pointer;
+}
+.gaps-rooms__note {
+  font-size: 0.78rem;
+  margin-top: 0.4rem;
+}
+.gaps-slot__rooms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  margin-top: 0.2rem;
+}
+.gaps-slot__rooms--none {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.gaps-room {
+  font-size: 0.7rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ok) 55%, transparent);
+  background: var(--panel);
+  color: var(--ok);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.gaps-room small {
+  opacity: 0.8;
+}
+.gaps-room--unconfirmed {
+  border-style: dashed;
+  color: var(--muted);
+  border-color: var(--muted);
+}
+
+/* --- Planos del GIS --- */
+:root {
+  /* Libre, en parte y ocupada se distinguen también por luminosidad. */
+  --plan-free: #a6d9b4;
+  --plan-partial: #f2d48c;
+  --plan-busy: #d9806f;
+  --plan-closed: #b9c0bd;
+  --plan-room: #d8e0dc;
+  --plan-other: #eff1ef;
+  --plan-paso: #fafbfa;
+  --plan-aseo: #dbe7f1;
+  --plan-comun: #efe9da;
+  --plan-wall: #75837d;
+}
+:root[data-theme="dark"] {
+  --plan-free: #2f7249;
+  --plan-partial: #80662a;
+  --plan-busy: #94463a;
+  --plan-closed: #515b57;
+  --plan-room: #46534e;
+  --plan-other: #2a3330;
+  --plan-paso: #1f2724;
+  --plan-aseo: #2b3d4c;
+  --plan-comun: #423c2c;
+  --plan-wall: #8b9993;
+}
+.plan {
+  position: relative;
+}
+.plan__zoom {
+  position: absolute;
+  z-index: 1;
+  top: 0.5rem;
+  right: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+/* Sobre el dibujo: con fondo propio, también desactivados. */
+.plan__zoom button.secondary {
+  background: var(--panel);
+}
+.plan__scroll {
+  overflow: auto;
+  max-height: max(280px, 70vh);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+}
+.plan__svg {
+  display: block;
+  margin: 0 auto;
+}
+.plan__space {
+  fill: var(--plan-other);
+  stroke: var(--plan-wall);
+  stroke-width: 0.5px;
+  vector-effect: non-scaling-stroke;
+}
+.plan__space--aula {
+  fill: var(--plan-room);
+}
+.plan__space--paso {
+  fill: var(--plan-paso);
+}
+.plan__space--aseo {
+  fill: var(--plan-aseo);
+}
+.plan__space--comun {
+  fill: var(--plan-comun);
+}
+.plan__space--free {
+  fill: var(--plan-free);
+}
+.plan__space--partial {
+  fill: var(--plan-partial);
+}
+.plan__space--busy {
+  fill: var(--plan-busy);
+}
+.plan__space--closed {
+  fill: var(--plan-closed);
+}
+.plan__space--unconfirmed {
+  stroke: var(--text);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+}
+.plan__space--current {
+  fill: color-mix(in srgb, var(--accent) 45%, var(--panel));
+}
+.plan__walls,
+.plan__outline {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.plan__walls {
+  stroke: var(--plan-wall);
+  stroke-width: 0.6px;
+}
+.plan__outline {
+  stroke: var(--accent);
+  stroke-width: 3px;
+}
+.plan__room:hover .plan__space,
+.plan__room:focus-visible .plan__space {
+  stroke: var(--accent);
+  stroke-width: 2.5px;
+}
+.plan__label {
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--text);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--panel);
+  stroke-width: 0.22em;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.plan__credit {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+}
+
+.room-location {
+  margin-top: 1rem;
+  scroll-margin-top: 1rem;
+}
+.room-location__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1rem;
+  margin-bottom: 0.75rem;
+}
+.room-location__head h2,
+.room-location__head p {
+  margin: 0;
+}
+.room-location__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+.room-location__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.rooms-view {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.rooms-view button,
+.rooms-plan__floor {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.rooms-view button {
+  height: 2.15rem;
+  padding: 0 0.7rem;
+  border: none;
+  border-radius: 0;
+}
+.rooms-view button[aria-pressed="true"],
+.rooms-plan__floor[aria-pressed="true"] {
+  background: var(--panel-hover);
+  color: var(--text);
+  font-weight: 600;
+}
+.rooms-plan__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0.5rem 0 0.75rem;
+}
+.rooms-plan__floors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.rooms-plan__floor {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border);
+}
+.rooms-plan__floor small {
+  font-weight: 400;
+  color: var(--muted);
+}
+.rooms-plan__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.rooms-plan__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.rooms-plan__swatch {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--plan-wall);
+  border-radius: 3px;
+}
+.rooms-plan__swatch--free {
+  background: var(--plan-free);
+}
+.rooms-plan__swatch--partial {
+  background: var(--plan-partial);
+}
+.rooms-plan__swatch--busy {
+  background: var(--plan-busy);
+}
+.rooms-plan__swatch--closed {
+  background: var(--plan-closed);
+}
+.rooms-plan__swatch--unconfirmed {
+  background: var(--plan-free);
+  border: 1.5px dashed var(--text);
+}
+.rooms-plan__unplaced {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+}
+.rooms-row__seats--gis {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}

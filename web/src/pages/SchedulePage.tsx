@@ -391,7 +391,7 @@ function ScheduleView({ loc }: { loc: PdfLocation }) {
               <HoursSummary classes={built.classes} nameOf={nameOf} />
             ) : tab === "huecos" ? (
               <div>
-                {gaps ? <ScheduleGapsPanel result={gaps} /> : <p className="muted">Sin datos suficientes.</p>}
+                {gaps ? <ScheduleGapsPanel result={gaps} rows={data.rows} subjects={subjects} /> :<p className="muted">Sin datos suficientes.</p>}
               </div>
             ) : (
               <div>

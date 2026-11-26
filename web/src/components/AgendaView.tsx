@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { ACTIVITY_HUE, activityOf, type CalEvent } from "../lib/events";
+import { RoomLink } from "./RoomLink";
 
 const TIME_FMT = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Madrid" });
 const DAY_FMT = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
@@ -104,7 +105,12 @@ export function AgendaView({ events }: { events: CalEvent[] }) {
                     <span className="agenda__title">{name}</span>
                     <span className="agenda__meta">
                       {group}
-                      {ev.location ? ` · ${ev.location}` : ""}
+                      {ev.location ? (
+                        <>
+                          {" · "}
+                          <RoomLink name={ev.location} date={ev.date} />
+                        </>
+                      ) : null}
                     </span>
                   </span>
                 </div>

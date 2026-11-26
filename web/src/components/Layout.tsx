@@ -1,4 +1,4 @@
-import { CalendarDays, UserRound } from "lucide-react";
+import { CalendarDays, DoorOpen, UserRound } from "lucide-react";
 import { Link, Outlet } from "react-router-dom";
 import { getChanges, getStatus, useAsync } from "../lib/api";
 import { ThemeToggle } from "./ThemeToggle";
@@ -26,7 +26,10 @@ export function Layout() {
           <span>EPIcal</span>
         </Link>
         <span className="topbar__tag">Horarios de la EPI Gijón</span>
-        <Link to="/mi-horario" className="topbar__link">
+        <Link to="/aulas" className="topbar__link">
+          <DoorOpen size={16} aria-hidden /> Aulas
+        </Link>
+        <Link to="/mi-horario" className="topbar__link topbar__link--next">
           <UserRound size={16} aria-hidden /> Mi horario
         </Link>
         <ThemeToggle />
