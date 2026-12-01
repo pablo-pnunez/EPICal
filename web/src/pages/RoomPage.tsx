@@ -115,7 +115,15 @@ export function RoomPage() {
         )}
       </div>
 
-      {booking && <BookingDialog room={room.name} slots={booking} unconfirmed={occ?.source !== "nexus"} onClose={() => setBooking(null)} />}
+      {booking && (
+        <BookingDialog
+          room={room.name}
+          otherRooms={catalog.data!.rooms.filter((r) => r.name !== room.name).map((r) => r.name)}
+          slots={booking}
+          unconfirmed={occ?.source !== "nexus"}
+          onClose={() => setBooking(null)}
+        />
+      )}
 
       <RoomLocation room={room} catalog={catalog.data!} />
     </div>

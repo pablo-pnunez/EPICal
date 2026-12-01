@@ -2181,6 +2181,26 @@ td.room-week__selected button.room-week__pick {
 .booking p.booking__to {
   margin-bottom: 0.35rem;
 }
+.booking__kind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border: 0;
+  font-size: 0.85rem;
+}
+.booking__kind legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+  font-weight: 600;
+}
+.booking__kind label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
 .booking__preview {
   margin: 0 0 0.75rem;
   padding: 0.6rem 0.75rem;
@@ -2222,6 +2242,9 @@ td.room-week__selected button.room-week__pick {
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
+}
+.booking button[hidden] {
+  display: none;
 }
 .booking__send {
   display: inline-flex;

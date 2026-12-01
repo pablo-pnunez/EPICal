@@ -1,11 +1,16 @@
 /**
- * Solicitud de reserva de un aula: un correo ya redactado a la administración del campus, que se abre en el
- * programa de correo de quien consulta (`mailto:`). La web no envía nada ni reserva por sí misma.
+ * Solicitud de reserva de un aula o de cambio de aula: un correo ya redactado, que se abre en el programa de
+ * correo de quien consulta (`mailto:`). Las reservas van a la administración del campus y los cambios de aula
+ * a la Subdirección de Planificación Académica de la EPI. La web no envía nada ni reserva por sí misma.
  */
 
 import { formatMinutes } from "./rooms";
 
 export const BOOKING_EMAIL = "admoncgijon@uniovi.es";
+export const ROOM_CHANGE_EMAIL = "planifica.epigijon@uniovi.es";
+
+/** "reserva" = reserva nueva; "cambio" = trasladar al aula pedida algo que ya tiene otra. */
+export type BookingKind = "reserva" | "cambio";
 
 export interface BookingSlot {
   /** "aaaa-mm-dd" */
@@ -14,6 +19,13 @@ export interface BookingSlot {
   start: number;
   end: number;
 }
+
+/** Los huecos del texto que rellena quien pide: el motivo de la reserva, o qué se cambia y desde qué aula. */
+export type BookingField = "reason" | "activity" | "from";
+export type BookingValues = Record<BookingField, string>;
+export type BookingPart = string | { field: BookingField };
+
+export const bookingEmail = (kind: BookingKind) => (kind === "cambio" ? ROOM_CHANGE_EMAIL : BOOKING_EMAIL);
 
 const DAY_FMT = new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -34,17 +46,24 @@ function bookingWhen(slot: BookingSlot): string {
   return `${bookingDay(slot.date)} de ${formatMinutes(slot.start)} a ${formatMinutes(slot.end)}`;
 }
 
-/** El texto del correo partido por donde va el motivo: [antes, después]. Con varios huecos, van en lista. */
-export function bookingTemplate(room: string, slots: BookingSlot[], nowMinutes: number): [string, string] {
+/** El texto del correo, partido por donde van los huecos que hay que rellenar. Con varios horarios, van en lista. */
+export function bookingTemplate(kind: BookingKind, room: string, slots: BookingSlot[], nowMinutes: number): BookingPart[] {
+  const hello = `${greeting(nowMinutes)},\n\n`;
   const when = slots.length === 1 ? ` el día ${bookingWhen(slots[0]!)}.` : ` en los siguientes horarios:\n\n${slots.map((s) => `- ${bookingWhen(s)}`).join("\n")}`;
-  return [`${greeting(nowMinutes)},\n\nMe gustaría reservar el aula ${room} para `, `${when}\n\nGracias de antemano.\nUn saludo.`];
+  const bye = "\n\nGracias de antemano.\nUn saludo.";
+  if (kind === "reserva") return [`${hello}Me gustaría reservar el aula ${room} para `, { field: "reason" }, `${when}${bye}`];
+  return [`${hello}Me gustaría solicitar un cambio de aula para `, { field: "activity" }, ", del aula ", { field: "from" }, ` al aula ${room}${when}${bye}`];
 }
 
-/** Asunto del correo (el motivo que escribe quien pide la reserva va en el texto). */
-export function bookingTitle(room: string): string {
-  return `Solicitud reserva del aula ${room}`;
+export function bookingMessage(parts: BookingPart[], values: BookingValues): string {
+  return parts.map((p) => (typeof p === "string" ? p : values[p.field])).join("");
 }
 
-export function bookingMailto(room: string, message: string): string {
-  return `mailto:${BOOKING_EMAIL}?subject=${encodeURIComponent(bookingTitle(room))}&body=${encodeURIComponent(message.replace(/\n/g, "\r\n"))}`;
+/** Asunto del correo. Mientras falta el aula actual de un cambio, se ve con puntos suspensivos. */
+export function bookingTitle(kind: BookingKind, room: string, from: string): string {
+  return kind === "cambio" ? `Solicitud de cambio del aula ${from || "…"} al aula ${room}` : `Solicitud reserva del aula ${room}`;
+}
+
+export function bookingMailto(kind: BookingKind, subject: string, message: string): string {
+  return `mailto:${bookingEmail(kind)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message.replace(/\n/g, "\r\n"))}`;
 }
